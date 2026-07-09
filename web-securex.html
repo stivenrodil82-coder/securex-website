@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureX — Seguridad Inteligente con IA | Honduras</title>
+<meta name="description" content="SecureX integra inteligencia artificial y visión por computadora en tus cámaras: detección de intrusiones, control de acceso y análisis de comportamiento en tiempo real.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%2305070c'/%3E%3Cpath d='M30 30 L70 70 M70 30 L30 70' stroke='%2322e3ff' stroke-width='10' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05070c;
+    --bg-soft:#080b13;
+    --card:#0c111c;
+    --card-2:#0f1524;
+    --border:rgba(148,178,214,0.14);
+    --border-strong:rgba(34,227,255,0.35);
+    --text:#eef3f9;
+    --text-dim:#8fa0b8;
+    --text-faint:#5c6d84;
+    --accent:#22e3ff;
+    --accent-2:#7c5cff;
+    --alert:#ff5470;
+    --max:1200px;
+    --ease:cubic-bezier(.16,.8,.24,1);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--accent);color:#04121a;}
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),var(--accent-2));border-radius:10px;}
+  html{scrollbar-color:var(--accent) var(--bg);}
+
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;line-height:1.15;letter-spacing:-0.01em;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  button{font:inherit;cursor:pointer;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px;}
+  section{position:relative;padding:120px 0;}
+  @media (max-width:768px){section{padding:80px 0;}}
+
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:10px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12.5px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:24px;height:1px;background:var(--accent);opacity:.8;}
+
+  .section-title{
+    font-size:clamp(28px,4vw,46px);
+    font-weight:700;
+    margin-bottom:20px;
+  }
+  .section-lead{
+    color:var(--text-dim);
+    font-size:clamp(16px,1.6vw,18.5px);
+    max-width:640px;
+  }
+
+  /* background grid + glow texture */
+  .grid-bg{
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(148,178,214,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,178,214,0.05) 1px, transparent 1px);
+    background-size:64px 64px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 20%, #000 40%, transparent 100%);
+    pointer-events:none;
+  }
+  .glow{
+    position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;opacity:.35;
+  }
+
+  /* ---------- Reveal / stagger ---------- */
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease), transform .8s var(--ease);}
+  .reveal.in-view{opacity:1;transform:translateY(0);}
+  .reveal.scale{transform:translateY(20px) scale(.96);}
+  .reveal.scale.in-view{transform:translateY(0) scale(1);}
+  .reveal.left{transform:translateX(-32px);}
+  .reveal.left.in-view{transform:translateX(0);}
+  .reveal.right{transform:translateX(32px);}
+  .reveal.right.in-view{transform:translateX(0);}
+
+  /* ---------- Nav ---------- */
+  .nav{
+    position:fixed;top:0;left:0;width:100%;z-index:1000;
+    padding:18px 0;
+    transition:background .4s var(--ease), border-color .4s var(--ease), padding .4s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  .nav.scrolled{
+    background:rgba(5,7,12,0.78);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+    padding:12px 0;
+  }
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;}
+  .brand{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:19px;letter-spacing:0.01em;}
+  .logo-mark{width:34px;height:34px;flex-shrink:0;}
+  .logo-mark .ring{fill:none;stroke:var(--accent);stroke-opacity:.55;}
+  .logo-mark .ring-2{stroke:var(--accent-2);stroke-opacity:.4;}
+  .logo-mark .x-mark{stroke:var(--text);stroke-width:11;stroke-linecap:round;}
+
+  .nav-links{display:flex;align-items:center;gap:34px;}
+  .nav-links a{
+    font-size:14.5px;color:var(--text-dim);position:relative;padding:4px 0;
+    transition:color .3s;
+  }
+  .nav-links a:hover{color:var(--text);}
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(--accent);
+    transition:width .3s var(--ease);
+  }
+  .nav-links a:hover::after{width:100%;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 26px;border-radius:999px;
+    font-weight:600;font-size:14.5px;
+    border:1px solid transparent;
+    transition:transform .35s var(--ease), box-shadow .35s var(--ease), background .35s, border-color .35s;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#04121a;
+    box-shadow:0 0 0 rgba(34,227,255,0);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(34,227,255,0.55);}
+  .btn-ghost{
+    border-color:var(--border);
+    color:var(--text);
+    background:rgba(255,255,255,0.02);
+  }
+  .btn-ghost:hover{border-color:var(--border-strong);background:rgba(34,227,255,0.06);transform:translateY(-2px);}
+
+  .nav-cta{display:flex;}
+  .nav-toggle{
+    display:none;background:none;border:none;width:34px;height:34px;position:relative;
+  }
+  .nav-toggle span{
+    position:absolute;left:6px;right:6px;height:2px;background:var(--text);border-radius:2px;
+    transition:transform .35s var(--ease), opacity .3s;
+  }
+  .nav-toggle span:nth-child(1){top:11px;}
+  .nav-toggle span:nth-child(2){top:17px;}
+  .nav-toggle span:nth-child(3){top:23px;}
+  .nav-toggle.open span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+  .nav-toggle.open span:nth-child(2){opacity:0;}
+  .nav-toggle.open span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+
+  @media (max-width:900px){
+    .nav-links{
+      position:fixed;top:0;right:0;height:100vh;width:min(78vw,320px);
+      flex-direction:column;justify-content:center;align-items:flex-start;gap:26px;
+      background:#070a12;border-left:1px solid var(--border);
+      padding:0 40px;
+      transform:translateX(100%);transition:transform .45s var(--ease);
+      z-index:999;
+    }
+    .nav-links.open{transform:translateX(0);}
+    .nav-links a{font-size:19px;}
+    .nav-cta{display:none;}
+    .nav-links .nav-cta-mobile{display:flex;margin-top:12px;}
+    .nav-toggle{display:block;z-index:1001;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    min-height:100vh;
+    display:flex;align-items:center;
+    padding-top:140px;padding-bottom:80px;
+    position:relative;overflow:hidden;
+  }
+  .hero .glow-a{width:520px;height:520px;background:var(--accent);top:-140px;left:-140px;}
+  .hero .glow-b{width:460px;height:460px;background:var(--accent-2);bottom:-160px;right:-100px;}
+
+  .scanline{
+    position:absolute;left:0;right:0;height:120px;
+    background:linear-gradient(to bottom, transparent, rgba(34,227,255,0.09), transparent);
+    animation:scan 7s linear infinite;
+    pointer-events:none;
+  }
+  @keyframes scan{
+    0%{transform:translateY(-10%);}
+    100%{transform:translateY(110vh);}
+  }
+
+  .hero-grid{
+    display:grid;grid-template-columns:1.15fr 0.85fr;gap:60px;align-items:center;
+    position:relative;z-index:2;
+  }
+  @media (max-width:980px){.hero-grid{grid-template-columns:1fr;gap:56px;}}
+
+  .hero-tag{
+    display:inline-flex;gap:14px;flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.08em;
+    color:var(--accent);margin-bottom:26px;
+  }
+  .hero-tag span{
+    border:1px solid var(--border-strong);padding:6px 12px;border-radius:6px;
+    background:rgba(34,227,255,0.06);
+  }
+
+  .hero h1{
+    font-size:clamp(38px,6vw,68px);
+    font-weight:700;
+    margin-bottom:22px;
+  }
+  .hero h1 .grad{
+    background:linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .tagline{
+    font-size:clamp(16px,1.9vw,20px);
+    color:var(--text-dim);
+    margin-bottom:16px;
+    max-width:560px;
+  }
+  .hero .sub{
+    color:var(--text-dim);
+    font-size:16.5px;
+    max-width:520px;
+    margin-bottom:38px;
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:16px;}
+
+  /* detection frame decorative visual */
+  .scan-panel{
+    position:relative;aspect-ratio:1/1.05;
+    border:1px solid var(--border);
+    border-radius:22px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(34,227,255,0.12), transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(124,92,255,0.14), transparent 55%),
+      var(--card);
+    overflow:hidden;
+  }
+  .scan-panel::before{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(148,178,214,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,178,214,0.07) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  .corner{position:absolute;width:34px;height:34px;border:2px solid var(--accent);opacity:.85;}
+  .corner.tl{top:22px;left:22px;border-right:none;border-bottom:none;}
+  .corner.tr{top:22px;right:22px;border-left:none;border-bottom:none;}
+  .corner.bl{bottom:22px;left:22px;border-right:none;border-top:none;}
+  .corner.br{bottom:22px;right:22px;border-left:none;border-top:none;}
+
+  .scan-panel .big-x{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  }
+  .scan-panel .big-x svg{width:56%;height:56%;opacity:.9;}
+
+  .tag-chip{
+    position:absolute;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.05em;
+    padding:6px 10px;border:1px solid var(--border-strong);border-radius:6px;
+    background:rgba(5,7,12,0.7);backdrop-filter:blur(4px);color:var(--accent);
+    animation:float 5s ease-in-out infinite;
+  }
+  .tag-chip.alert{color:var(--alert);border-color:rgba(255,84,112,0.5);}
+  .tag-chip.c1{top:14%;left:8%;animation-delay:0s;}
+  .tag-chip.c2{bottom:16%;right:9%;animation-delay:1.4s;}
+  .tag-chip.c3{top:46%;right:6%;animation-delay:.7s;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+  .progress-line{
+    position:absolute;bottom:0;left:0;width:100%;height:3px;background:rgba(255,255,255,0.06);
+  }
+  .progress-line span{
+    display:block;height:100%;width:38%;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    animation:load 3.4s ease-in-out infinite;
+  }
+  @keyframes load{0%{width:8%;}50%{width:82%;}100%{width:8%;}}
+
+  /* ---------- About ---------- */
+  .about-grid{
+    display:grid;grid-template-columns:0.9fr 1.1fr;gap:70px;align-items:start;
+  }
+  @media (max-width:900px){.about-grid{grid-template-columns:1fr;gap:40px;}}
+  .about-visual{
+    border:1px solid var(--border);border-radius:20px;padding:38px;
+    background:linear-gradient(160deg, var(--card), var(--card-2));
+    position:relative;overflow:hidden;
+  }
+  .about-visual .slogan{
+    font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--accent);
+    line-height:2.1;letter-spacing:.03em;
+  }
+  .about-visual .slogan b{color:var(--text);font-weight:600;}
+  .about-text p{color:var(--text-dim);font-size:17px;margin-bottom:20px;max-width:600px;}
+  .about-text p strong{color:var(--text);font-weight:600;}
+
+  /* ---------- Service cards ---------- */
+  .cards-grid{
+    display:grid;grid-template-columns:repeat(2,1fr);gap:26px;margin-top:56px;
+  }
+  @media (max-width:760px){.cards-grid{grid-template-columns:1fr;}}
+
+  .card{
+    position:relative;
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:34px 32px;
+    transition:transform .5s var(--ease), border-color .5s var(--ease), box-shadow .5s var(--ease);
+  }
+  .card::before,.card::after{content:'';position:absolute;width:20px;height:20px;border:1.5px solid var(--border-strong);opacity:0;transition:opacity .4s;}
+  .card::before{top:12px;left:12px;border-right:none;border-bottom:none;}
+  .card::after{bottom:12px;right:12px;border-left:none;border-top:none;}
+  .card:hover{
+    transform:translateY(-6px);
+    border-color:var(--border-strong);
+    box-shadow:0 22px 50px -20px rgba(34,227,255,0.25);
+  }
+  .card:hover::before,.card:hover::after{opacity:1;}
+
+  .card-index{
+    font-family:'JetBrains Mono',monospace;color:var(--text-faint);font-size:13px;
+    margin-bottom:18px;letter-spacing:.08em;
+  }
+  .card h3{font-size:21px;margin-bottom:12px;}
+  .card p{color:var(--text-dim);font-size:15px;margin-bottom:20px;}
+
+  .chip-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip-label{
+    width:100%;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;
+    color:var(--text-faint);text-transform:uppercase;margin-bottom:4px;
+  }
+  .chip{
+    font-size:12.5px;color:var(--text-dim);
+    border:1px solid var(--border);border-radius:999px;
+    padding:6px 13px;background:rgba(255,255,255,0.02);
+  }
+
+  /* Enterprise featured card */
+  .feature-card{
+    margin-top:56px;
+    background:linear-gradient(150deg, var(--card), var(--card-2));
+    border:1px solid var(--border);border-radius:22px;
+    padding:48px;position:relative;overflow:hidden;
+  }
+  .feature-card::before{
+    content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;
+    border-radius:50%;background:var(--accent-2);filter:blur(90px);opacity:.28;
+  }
+  .feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:44px;position:relative;z-index:1;}
+  @media (max-width:800px){.feature-grid{grid-template-columns:1fr;}}
+  .feature-card h3{font-size:26px;margin-bottom:14px;}
+  .feature-card p{color:var(--text-dim);font-size:16px;margin-bottom:22px;}
+  .value-list{list-style:none;}
+  .value-list li{
+    display:flex;gap:12px;color:var(--text-dim);font-size:15px;margin-bottom:14px;padding-left:0;
+  }
+  .value-list li::before{
+    content:'';flex-shrink:0;width:9px;height:9px;margin-top:6px;
+    background:var(--accent);border-radius:2px;transform:rotate(45deg);
+  }
+
+  /* ---------- How it works ---------- */
+  .steps{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:60px;position:relative;
+  }
+  @media (max-width:840px){.steps{grid-template-columns:1fr;gap:36px;}}
+  .step{position:relative;padding:0 26px;text-align:left;}
+  .step:first-child{padding-left:0;}
+  .step:last-child{padding-right:0;}
+  .step-connector{
+    position:absolute;top:34px;left:calc(-50% + 40px);width:calc(100% - 80px);height:1px;
+    background:repeating-linear-gradient(90deg, var(--border-strong) 0 8px, transparent 8px 16px);
+  }
+  @media (max-width:840px){.step-connector{display:none;}}
+  .step:first-child .step-connector{display:none;}
+
+  .step-num{
+    width:68px;height:68px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px;
+    border:1px solid var(--border-strong);color:var(--accent);
+    background:var(--card);margin-bottom:24px;
+  }
+  .step-flow{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.1em;
+    color:var(--accent-2);text-transform:uppercase;margin-bottom:8px;
+  }
+  .step h3{font-size:20px;margin-bottom:12px;}
+  .step p{color:var(--text-dim);font-size:15px;}
+
+  /* ---------- Why SecureX ---------- */
+  .why-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px;margin-top:56px;}
+  @media (max-width:760px){.why-grid{grid-template-columns:1fr;}}
+  .why-item{
+    display:flex;gap:20px;align-items:flex-start;
+    background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;
+    transition:border-color .4s, transform .4s var(--ease);
+  }
+  .why-item:hover{border-color:var(--border-strong);transform:translateY(-4px);}
+  .why-icon{
+    flex-shrink:0;width:42px;height:42px;border-radius:10px;
+    background:rgba(34,227,255,0.08);border:1px solid var(--border-strong);
+    display:flex;align-items:center;justify-content:center;color:var(--accent);
+  }
+  .why-item p{color:var(--text-dim);font-size:15.5px;padding-top:6px;}
+
+  /* ---------- Contact ---------- */
+  .contact-panel{
+    text-align:center;border:1px solid var(--border);border-radius:26px;
+    padding:80px 32px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 0%, rgba(34,227,255,0.09), transparent 60%), var(--card);
+  }
+  .contact-panel h2{font-size:clamp(30px,4.4vw,48px);margin-bottom:18px;}
+  .contact-panel .sub{color:var(--text-dim);font-size:17px;max-width:560px;margin:0 auto 40px;}
+  .contact-actions{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:30px;}
+  .contact-meta{
+    font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text-faint);
+    display:flex;justify-content:center;gap:24px;flex-wrap:wrap;
+  }
+
+  footer{
+    padding:40px 0 50px;border-top:1px solid var(--border);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;
+  }
+  footer .brand{font-size:16px;}
+  footer .foot-links{display:flex;gap:22px;align-items:center;}
+  footer a{color:var(--text-dim);font-size:14px;transition:color .3s;}
+  footer a:hover{color:var(--accent);}
+  footer .copy{color:var(--text-faint);font-size:13px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="#inicio" class="brand">
+      <svg class="logo-mark" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="ring ring-1" cx="50" cy="50" r="46"></circle>
+        <circle class="ring ring-2" cx="50" cy="50" r="34"></circle>
+        <path class="x-mark" d="M30 30 L70 70 M70 30 L30 70"></path>
+      </svg>
+      SecureX
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#inicio">Inicio</a>
+      <a href="#sobre">Sobre SecureX</a>
+      <a href="#servicios-publica">Servicios</a>
+      <a href="#como-funciona">Cómo funciona</a>
+      <a href="#por-que">Por qué SecureX</a>
+      <a href="#contacto">Contacto</a>
+      <a href="#contacto" class="btn btn-primary nav-cta-mobile">Solicita una demo</a>
+    </div>
+    <div class="nav-cta">
+      <a href="#contacto" class="btn btn-primary">Solicita una demo</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<section class="hero" id="inicio">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="scanline"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-tag reveal">
+        <span>#Analizamos</span><span>#Adaptamos</span><span>#Protegemos</span>
+      </div>
+      <h1 class="reveal">
+        Analizamos. Adaptamos. <span class="grad">Protegemos.</span>
+      </h1>
+      <p class="tagline reveal">La tecnología de seguridad con inteligencia artificial que Honduras necesitaba.</p>
+      <p class="sub reveal">Convertimos tus cámaras en un sistema de seguridad inteligente: detección de intrusiones, control de acceso y análisis de comportamiento en tiempo real.</p>
+      <div class="hero-actions reveal">
+        <a href="#contacto" class="btn btn-primary">Solicita una demo</a>
+        <a href="#servicios-publica" class="btn btn-ghost">Ver servicios</a>
+      </div>
+    </div>
+    <div class="scan-panel reveal scale">
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+      <div class="big-x">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="47" fill="none" stroke="var(--accent)" stroke-opacity="0.3"></circle>
+          <circle cx="50" cy="50" r="35" fill="none" stroke="var(--accent-2)" stroke-opacity="0.3"></circle>
+          <path d="M28 28 L72 72 M72 28 L28 72" stroke="var(--text)" stroke-width="8" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <span class="tag-chip c1">PERSONA · 98%</span>
+      <span class="tag-chip c3">ANALIZANDO…</span>
+      <span class="tag-chip alert c2">ALERTA</span>
+      <div class="progress-line"><span></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SOBRE SECUREX ===================== -->
+<section id="sobre">
+  <div class="grid-bg"></div>
+  <div class="wrap about-grid">
+    <div class="about-visual reveal left">
+      <div class="eyebrow">// Visión de marca</div>
+      <p class="slogan"><b>#Analizamos</b><br><b>#Adaptamos</b><br><b>#Protegemos</b></p>
+    </div>
+    <div class="about-text reveal right">
+      <div class="eyebrow">Sobre SecureX</div>
+      <h2 class="section-title">Última tecnología de seguridad en Honduras</h2>
+      <p>SecureX nace con la visión de traer al mercado hondureño la tecnología de videovigilancia inteligente más avanzada, ya probada en mercados internacionales. <strong>Analizamos</strong> el comportamiento en tiempo real, <strong>adaptamos</strong> la tecnología a las necesidades específicas de cada cliente, y <strong>protegemos</strong> personas, espacios y negocios con inteligencia artificial de última generación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVICIOS - SEGURIDAD PÚBLICA ===================== -->
+<section id="servicios-publica">
+  <div class="wrap">
+    <div class="eyebrow reveal">// Seguridad Pública</div>
+    <h2 class="section-title reveal">Servicios de Seguridad Pública</h2>
+    <p class="section-lead reveal">Algoritmos de visión por IA que monitorean cámaras comunes y detectan automáticamente comportamientos de riesgo en espacios públicos.</p>
+
+    <div class="cards-grid">
+      <div class="card reveal">
+        <div class="card-index">01 / DETECCIÓN</div>
+        <h3>Detección de Altercados Físicos</h3>
+        <p>Nuestra solución utiliza algoritmos avanzados de visión por IA para monitorear escenas con aglomeración de personas y detectar automáticamente peleas o altercados físicos, generando alertas inmediatas para una respuesta rápida.</p>
+        <div class="chip-row">
+          <span class="chip-label">Aplicable en</span>
+          <span class="chip">Vías urbanas</span>
+          <span class="chip">Estaciones de metro/transporte</span>
+          <span class="chip">Parques</span>
+          <span class="chip">Zonas comerciales</span>
+          <span class="chip">Distritos de negocios</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-index">02 / DETECCIÓN</div>
+        <h3>Detección de Merodeo (Loitering)</h3>
+        <p>Analiza automáticamente los flujos de video para identificar personas que permanecen en una zona más tiempo del esperado, un indicador temprano de actividad sospechosa.</p>
+        <div class="chip-row">
+          <span class="chip-label">Aplicable en</span>
+          <span class="chip">Parques</span>
+          <span class="chip">Campus</span>
+          <span class="chip">Zonas comerciales</span>
+          <span class="chip">Atracciones turísticas</span>
+          <span class="chip">Terminales de transporte (bus/metro)</span>
+          <span class="chip">Salidas de estaciones ferroviarias</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-index">03 / DETECCIÓN</div>
+        <h3>Detección de Aglomeraciones y Merodeo Colectivo</h3>
+        <p>Analiza patrones de comportamiento en multitudes para detectar aglomeraciones anómalas o merodeo grupal en espacios públicos y privados.</p>
+        <div class="chip-row">
+          <span class="chip-label">Aplicable en</span>
+          <span class="chip">Vías urbanas</span>
+          <span class="chip">Parques / campus / zonas comerciales</span>
+          <span class="chip">Atracciones turísticas</span>
+          <span class="chip">Estaciones de transporte</span>
+        </div>
+      </div>
+
+      <div class="card reveal">
+        <div class="card-index">04 / DETECCIÓN</div>
+        <h3>Detección de Intrusión No Autorizada</h3>
+        <p>Utiliza algoritmos de visión por IA para detectar comportamientos anómalos de intrusión en zonas restringidas mediante el análisis de cámaras específicas, con alertas automáticas basadas en parámetros configurables. Proporciona análisis dinámico de patrones de movimiento para escenarios de intrusión, mejorando las operaciones de seguridad inteligente.</p>
+        <div class="chip-row">
+          <span class="chip-label">Requisitos técnicos de cámara</span>
+          <span class="chip">Altura de instalación: 4–6 metros</span>
+          <span class="chip">Resolución <span class="counter mono" data-target="1080">0</span>p (1920×1080)</span>
+          <span class="chip">Altura mínima detectable: <span class="counter mono" data-target="50">0</span> px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SERVICIOS - CONTROL DE ACCESO EMPRESARIAL ===================== -->
+<section id="servicios-empresarial">
+  <div class="wrap">
+    <div class="eyebrow reveal">// Control de Acceso Empresarial</div>
+    <h2 class="section-title reveal">Reconocimiento Facial</h2>
+    <p class="section-lead reveal">Control de acceso empresarial seguro, ágil y sin contacto físico.</p>
+
+    <div class="feature-card reveal scale">
+      <div class="feature-grid">
+        <div>
+          <h3>Reconocimiento Facial</h3>
+          <p>Mediante el análisis de imágenes o video, extrayendo características faciales y comparándolas contra bases de datos autorizadas, SecureX permite control de acceso seguro, ágil y sin contacto físico.</p>
+          <div class="chip-row">
+            <span class="chip-label">Aplicable en</span>
+            <span class="chip">Seguridad pública</span>
+            <span class="chip">Control de acceso</span>
+            <span class="chip">Pagos y finanzas</span>
+            <span class="chip">Dispositivos inteligentes</span>
+            <span class="chip">Retail y publicidad</span>
+            <span class="chip">Servicios públicos</span>
+          </div>
+        </div>
+        <div>
+          <div class="chip-label" style="margin-bottom:14px;">Valor para empresas</div>
+          <ul class="value-list">
+            <li>Elimina el uso de tarjetas o llaves físicas.</li>
+            <li>Reduce accesos no autorizados.</li>
+            <li>Genera registros automáticos de entradas/salidas.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CÓMO FUNCIONA ===================== -->
+<section id="como-funciona">
+  <div class="glow glow-a" style="top:20%;left:50%;opacity:.18;"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">// Proceso</div>
+    <h2 class="section-title reveal">Cómo funciona</h2>
+    <p class="section-lead reveal">De la cámara a la alerta, en tres pasos.</p>
+
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-connector"></div>
+        <div class="step-num">01</div>
+        <div class="step-flow">Cámara</div>
+        <h3>Conectamos tus cámaras</h3>
+        <p>Conectamos tus cámaras existentes o instalamos nuevas (según especificaciones técnicas requeridas).</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-connector"></div>
+        <div class="step-num">02</div>
+        <div class="step-flow">Análisis IA</div>
+        <h3>Analizamos en tiempo real</h3>
+        <p>Nuestros algoritmos de IA analizan el video en tiempo real, 24/7.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-connector"></div>
+        <div class="step-num">03</div>
+        <div class="step-flow">Alerta</div>
+        <h3>Generamos la alerta</h3>
+        <p>Ante un comportamiento de riesgo, se genera una alerta automática e inmediata.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== POR QUÉ SECUREX ===================== -->
+<section id="por-que">
+  <div class="wrap">
+    <div class="eyebrow reveal">// Ventajas</div>
+    <h2 class="section-title reveal">Por qué SecureX</h2>
+
+    <div class="why-grid">
+      <div class="why-item reveal">
+        <div class="why-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 3 6v6c0 5 4 8 9 10 5-2 9-5 9-10V6l-9-4Z"/></svg>
+        </div>
+        <p>Tecnología de IA de última generación, adaptada al contexto hondureño.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        </div>
+        <p>Reduce la dependencia de monitoreo humano constante.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        </div>
+        <p>Alertas automáticas en tiempo real.</p>
+      </div>
+      <div class="why-item reveal">
+        <div class="why-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20 20 4M4 4l16 16"/></svg>
+        </div>
+        <p>Aplicable tanto a seguridad pública como privada/empresarial.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACTO ===================== -->
+<section id="contacto">
+  <div class="wrap">
+    <div class="contact-panel reveal scale">
+      <div class="eyebrow" style="justify-content:center;">// Contacto</div>
+      <h2>Descubre cómo proteger tu negocio</h2>
+      <p class="sub">Solicita una demo gratuita y habla con nuestro equipo por Instagram — mensajería directa habilitada.</p>
+      <div class="contact-actions">
+        <a href="https://www.instagram.com/securex.hn/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+          Habla con nuestro equipo · @securex.hn
+        </a>
+      </div>
+      <div class="contact-meta">
+        <span>UBICACIÓN: HONDURAS (HND)</span>
+        <span>MENSAJERÍA DIRECTA HABILITADA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;">
+    <a href="#inicio" class="brand">
+      <svg class="logo-mark" viewBox="0 0 100 100" style="width:26px;height:26px;" aria-hidden="true">
+        <circle class="ring ring-1" cx="50" cy="50" r="46"></circle>
+        <circle class="ring ring-2" cx="50" cy="50" r="34"></circle>
+        <path class="x-mark" d="M30 30 L70 70 M70 30 L30 70"></path>
+      </svg>
+      SecureX
+    </a>
+    <div class="foot-links">
+      <a href="https://www.instagram.com/securex.hn/" target="_blank" rel="noopener noreferrer">@securex.hn</a>
+      <span class="copy">© 2026 SecureX — Honduras</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // nav scroll state + mobile toggle
+  var nav = document.getElementById('nav');
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+
+  function onScroll(){
+    if (window.scrollY > 10) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  toggle.addEventListener('click', function(){
+    var open = links.classList.toggle('open');
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open);
+  });
+  links.querySelectorAll('a').forEach(function(a){
+    a.addEventListener('click', function(){
+      links.classList.remove('open');
+      toggle.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  var prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // reveal + stagger
+  var revealEls = document.querySelectorAll('.reveal');
+  revealEls.forEach(function(el, i){
+    var siblings = el.parentElement ? el.parentElement.children : [];
+    el.style.transitionDelay = prefersReduced ? '0ms' : (Math.min(i % 6, 5) * 90) + 'ms';
+  });
+
+  if (prefersReduced) {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  }
+
+  // counters (real spec data: 1080p, 50px)
+  var counters = document.querySelectorAll('.counter');
+  var counterIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if (!entry.isIntersecting) return;
+      var el = entry.target;
+      var target = parseInt(el.getAttribute('data-target'), 10);
+      if (prefersReduced) { el.textContent = target; counterIO.unobserve(el); return; }
+      var start = null;
+      var duration = 1200;
+      function step(ts){
+        if (!start) start = ts;
+        var progress = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        el.textContent = Math.round(eased * target);
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+      }
+      requestAnimationFrame(step);
+      counterIO.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  counters.forEach(function(el){ counterIO.observe(el); });
+
+  // parallax on hero glows
+  if (!prefersReduced){
+    var glowA = document.querySelector('.hero .glow-a');
+    var glowB = document.querySelector('.hero .glow-b');
+    var ticking = false;
+    window.addEventListener('scroll', function(){
+      if (!ticking){
+        requestAnimationFrame(function(){
+          var y = window.scrollY;
+          if (glowA) glowA.style.transform = 'translateY(' + (y * 0.18) + 'px)';
+          if (glowB) glowB.style.transform = 'translateY(' + (y * -0.12) + 'px)';
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+})();
+</script>
+
+</body>
+</html>
